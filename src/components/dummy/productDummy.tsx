@@ -1,14 +1,5 @@
 // src/data/products.ts
-import {
-  Relaxa,
-  Kiss,
-  Kopiko,
-  Bimoli,
-  Yupi,
-  Motor,
-  Plane,
-  Toaster,
-} from "../../assets";
+import { Relaxa, Kiss, Kopiko, Bimoli, Yupi, Motor, Plane } from "../../assets";
 
 export type Product = {
   name: string;
@@ -24,5 +15,4 @@ export const products: Product[] = [
   { name: "Yupi", price: 1000, image: Yupi },
   { name: "Motor", price: 10000, image: Motor },
   { name: "Plane", price: 20000, image: Plane },
-  { name: "Toaster", price: 100000, image: Toaster },
 ];

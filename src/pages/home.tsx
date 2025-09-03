@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from "react";
+import { useCart } from "../context/cartContext";
 import ProductCard from "../components/productCard";
 import { fetchProducts } from "../api/product";
 import { useDebounce } from "../hooks/useDebounce";
 import { type Product } from "../components/dummy/productDummy";
+import { useEffect, useState } from "react";
 
 function Home() {
-  const [cartState, setCartState] = useState<{ [key: string]: boolean }>({});
+  const { cart, toggleCart } = useCart(); // pakai context
   const [search, setSearch] = useState("");
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -20,7 +21,6 @@ function Home() {
       .then((res) => {
         setAllProducts(res);
         setProducts(res);
-        setCartState(Object.fromEntries(res.map((p) => [p.name, false])));
       })
       .catch(() => setError("Terjadi kesalahan saat mengambil produk."))
       .finally(() => setLoading(false));
@@ -41,15 +41,6 @@ function Home() {
     setError(filtered.length === 0 ? "Product not found" : null);
   }, [debouncedSearch, allProducts]);
 
-  const toggleCart = (name: string) => {
-    setCartState((prev) => ({
-      ...prev,
-      [name]: !prev[name],
-    }));
-  };
-
-  const activeCount = Object.values(cartState).filter(Boolean).length;
-
   return (
     <div style={{ textAlign: "center", marginTop: "40px" }}>
       <h1>Product Search</h1>
@@ -65,7 +56,7 @@ function Home() {
       {loading && <p className="loading-text">Loading...</p>}
       {error && <p className="error-text">{error}</p>}
 
-      <h3 style={{ marginTop: "20px" }}>Total Produk di Cart: {activeCount}</h3>
+      <h3 style={{ marginTop: "20px" }}>Total Produk di Cart: {cart.length}</h3>
 
       <div className="product-list">
         {products.map((product) => (
@@ -74,8 +65,8 @@ function Home() {
             name={product.name}
             price={product.price}
             image={product.image}
-            inCart={cartState[product.name]}
-            toggleCart={() => toggleCart(product.name)}
+            inCart={!!cart.find((p) => p.name === product.name)}
+            toggleCart={() => toggleCart(product)}
           />
         ))}
       </div>

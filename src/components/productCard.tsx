@@ -1,4 +1,4 @@
-// import React from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/productCard.css";
 
 type ProductCardProps = {
@@ -7,6 +7,9 @@ type ProductCardProps = {
   image: string;
   inCart: boolean;
   toggleCart: () => void;
+
+  showDetailButton?: boolean;
+  onViewDetail?: () => void;
 };
 
 function ProductCard({
@@ -16,9 +19,16 @@ function ProductCard({
   inCart,
   toggleCart,
 }: ProductCardProps) {
+  const navigate = useNavigate();
+
   return (
     <div className={`product-card ${inCart ? "disabled" : ""}`}>
-      <img src={image} alt={name} className="product-image" />
+      <img
+        src={image}
+        alt={name}
+        className="product-image cursor-pointer"
+        onClick={() => navigate(name)} // navigasi ke nested route
+      />
       <h2>{name}</h2>
       <p className="product-price">Rp {price.toLocaleString()}</p>
 
