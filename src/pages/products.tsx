@@ -1,37 +1,64 @@
 import { Link, Outlet } from "react-router-dom";
 import { Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
-
-const products = [
-  { name: "Relaxa", price: 1500, image: "/images/relaxa.png" },
-  { name: "Kiss", price: 500, image: "/images/kiss.png" },
-  { name: "Kopiko", price: 2500, image: "/images/kopiko.png" },
-  { name: "Bimoli", price: 15000, image: "/images/bimoli.png" },
-  { name: "Yupi", price: 1000, image: "/images/yupi.png" },
-  { name: "Motor", price: 10000, image: "/images/motor.png" },
-  { name: "Plane", price: 20000, image: "/images/plane.png" },
-  { name: "Toaster", price: 100000, image: "/images/toaster.webp" },
-];
+import { useEffect, useState } from "react";
+import type { ProductResponse } from "@/types/productTypes";
+import { api } from "@/services/api";
 
 export default function Products() {
+  const [data, setData] = useState<ProductResponse>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await api.get<ProductResponse>("/products");
+        setData(res.data);
+      } catch (error) {
+        console.error("gagal fetch produk", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return <p className="text-center mt-10">Loading products...</p>;
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col items-center">
       <h1 className="text-3xl font-bold mb-8 text-center p-6 w-full">
         All Products
       </h1>
 
-      <div className="flex flex-wrap justify-center gap-6 w-full">
-        {products.map((product) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 w-full">
+        {data.map((product) => (
           <Card
-            key={product.name}
-            className="w-[200px] p-4 rounded-lg bg-white flex flex-col items-center"
+            key={product.id}
+            className="w-full h-[320px] p-4 rounded-lg bg-white flex flex-col items-center justify-between shadow-md"
           >
-            <h2 className="text-xl font-semibold text-center">
-              {product.name}
-            </h2>
-            <Button className="mt-4 w-full" variant="secondary">
-              <Link to={`${product.name}`}>View Detail</Link>
-            </Button>
+            <div className="flex flex-col items-center">
+              <img
+                src={product.image}
+                alt={product.title}
+                className="w-32 h-32 object-contain mb-4 mx-auto"
+              />
+              <h2 className="text-lg font-semibold text-center line-clamp-2">
+                {product.title}
+              </h2>
+            </div>
+
+            <div className="w-full">
+              <h4 className="text-xl font-bold text-center mb-2">
+                ${product.price}
+              </h4>
+              <Button className="w-full" variant="secondary">
+                <Link to={`${product.id}`}>View Detail</Link>
+              </Button>
+            </div>
           </Card>
         ))}
       </div>

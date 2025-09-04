@@ -14,7 +14,7 @@ export default function Cart() {
         My Cart
       </h1>
 
-      <div className="flex flex-wrap justify-center gap-6 w-full bg-green-100">
+      <div className="flex flex-wrap justify-center gap-6 w-full">
         {cart.map((product) => (
           <Card
             key={product.name}
