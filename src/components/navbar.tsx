@@ -11,17 +11,19 @@ export default function Navbar() {
           <Link to="/">Dashboard</Link>
         </Button>
       )}
-      {token && (
+      {/* {token && (
         <Button asChild variant="ghost" className="w-32">
           <Link to="/home">Home</Link>
         </Button>
-      )}
+      )} */}
       <Button asChild variant="ghost" className="w-32">
         <Link to="/products">Products</Link>
       </Button>
-      <Button asChild variant="ghost" className="w-32">
-        <Link to="/cart">Cart</Link>
-      </Button>
+      {token && (
+        <Button asChild variant="ghost" className="w-32">
+          <Link to="/cart">Cart</Link>
+        </Button>
+      )}
 
       {token ? (
         <Button onClick={logout} variant="destructive" className="w-32">

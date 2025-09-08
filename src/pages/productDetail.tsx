@@ -1,7 +1,6 @@
-import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { Card } from "../components/ui/card";
-import { api } from "@/services/api";
+import { Button } from "../components/ui/button";
+import type { CartItem } from "../types/cart";
+import useCart from "@/hooks/useCart";
 
 type ProductType = {
   id: number;
@@ -11,51 +10,33 @@ type ProductType = {
   image: string;
 };
 
-export default function ProductDetail() {
-  const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<ProductType | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function ProductDetail({ product }: { product: ProductType }) {
+  const { addToCart, loading } = useCart();
 
-  useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        if (!id) return;
-        const res = await api.get<ProductType>(`/products/${id}`);
-        setProduct(res.data);
-      } catch (error) {
-        console.error("Gagal fetch detail produk", error);
-      } finally {
-        setLoading(false);
-      }
+  const handleAdd = () => {
+    const item: CartItem = {
+      id: product.id,
+      name: product.title,
+      price: product.price,
+      quantity: 1,
     };
-
-    fetchProduct();
-  }, [id]);
-
-  if (loading) {
-    return <p className="text-center mt-6">Loading detail produk...</p>;
-  }
-
-  if (!product) {
-    return <p className="text-center mt-6">Produk tidak ditemukan</p>;
-  }
+    addToCart(item);
+  };
 
   return (
-    <div className="flex justify-center mt-8 px-4">
-      <Card className="w-full max-w-lg p-6 rounded-lg shadow-lg bg-white">
-        <div className="flex flex-col items-center">
-          <img
-            src={product.image}
-            alt={product.title}
-            className="w-48 h-48 object-contain mb-6"
-          />
-          <h2 className="text-2xl font-bold mb-2 text-center">
-            {product.title}
-          </h2>
-          <p className="text-xl font-bold  mb-4">${product.price}</p>
-          <p className="text-gray-700 text-center">{product.description}</p>
-        </div>
-      </Card>
+    <div className="flex flex-col items-center text-center p-4">
+      <img
+        src={product.image}
+        alt={product.title}
+        className="w-48 h-48 object-contain mb-4"
+      />
+      <h2 className="text-2xl font-bold mb-2">{product.title}</h2>
+      <p className="text-xl font-semibold mb-2">${product.price}</p>
+      <p className="text-gray-600 mb-4">{product.description}</p>
+
+      <Button onClick={handleAdd} disabled={loading}>
+        {loading ? "Adding..." : "Add to Cart"}
+      </Button>
     </div>
   );
 }
